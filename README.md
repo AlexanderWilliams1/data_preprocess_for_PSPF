@@ -22,15 +22,37 @@ metadata-defined cohort scope
 -> log1p(CPT10k) genes-by-cells CoGAPS HDF5
 ```
 
-## Layout
+## Project structure
 
 ```text
-pipeline_config.example.json   tracked configuration template
-pipeline_config.json           local machine-specific configuration; ignored by Git
-conda-explicit-lock.txt        exact Windows/Conda package lock for this release
-cohort_sources/                locally versioned Wu, Pal, and Bassez adapters
-preprocessing/                 shared entry point and shared CoGAPS export
-output/                        generated artifacts only; ignored by Git
+data_preprocess_for_PSPF/
+│
+├── README.md                         # setup, execution, and reproducibility instructions
+├── pipeline_config.example.json      # tracked template for local raw-data paths
+├── pipeline_config.json              # created locally by each user; ignored by Git
+├── conda-explicit-lock.txt           # exact Windows x86-64 Conda environment
+│
+├── cohort_sources/                   # locally versioned cohort-specific adapters
+│   ├── wu2021.py                     # Wu2021 loading, metadata handling, and cohort logic
+│   ├── pal2021.py                    # Pal2021 loading, metadata handling, and cohort logic
+│   └── bassez2021.py                 # Bassez2021 loading, metadata handling, and cohort logic
+│
+├── preprocessing/
+│   ├── run_preprocessing.py          # command-line entry point; runs one selected cohort
+│   ├── runner.py                     # coordinates one cohort through the shared contract
+│   │
+│   ├── cohorts/
+│   │   └── specs.py                  # cohort metadata, adapter mapping, and output locations
+│   │
+│   └── core/
+│       ├── configuration.py          # loads and validates local input paths
+│       ├── source_bridge.py          # connects one cohort adapter to the shared runner
+│       └── export.py                 # writes CoGAPS matrix and co-ordered output artifacts
+│
+└── output/                            # created locally after execution; ignored by Git
+    ├── Wu2021/                        # Wu2021 outputs only
+    ├── Pal2021/                       # Pal2021 outputs only
+    └── Bassez2021/                    # Bassez2021 outputs only
 ```
 
 # Run and reproduce
