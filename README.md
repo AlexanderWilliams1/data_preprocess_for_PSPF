@@ -1,4 +1,4 @@
-# Portable unified breast scRNA-seq preprocessing
+# Unified breast scRNA-seq preprocessing for PSPF
 
 This directory contains the versioned CoGAPS-only preprocessing workflow for
 Wu2021, Pal2021, and Bassez2021. Raw input paths are stored in a local
