@@ -6,7 +6,6 @@ tracked, root-level `pipeline_config.json`. Update that visible file if the
 project is moved or raw data are relocated. All generated artifacts are placed
 under this project's relative `output/` directory.
 
-Use [`RUN_AND_REPRODUCE.md`](RUN_AND_REPRODUCE.md) as the supported runbook.
 
 ## Frozen analytical contract
 
