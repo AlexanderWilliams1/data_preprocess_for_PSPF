@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "cohorts": {
+    "wu2021": {
+      "data_root": "D:\\path\\to\\Wu_2021\\data"
+    },
+    "pal2021": {
+      "data_root": "D:\\path\\to\\Data_Pal2021_Breast\\data",
+      "samples_csv_path": "D:\\path\\to\\Data_Pal2021_Breast\\data\\Samples.csv"
+    },
+    "bassez2021": {
+      "data_root": "D:\\path\\to\\Data_Bassez2021_Breast\\data",
+      "samples_csv_path": "D:\\path\\to\\Data_Bassez2021_Breast\\data\\Samples.csv",
+      "cells_csv_path": "D:\\path\\to\\Data_Bassez2021_Breast\\data\\Cells.csv"
+    }
+  }
+}
