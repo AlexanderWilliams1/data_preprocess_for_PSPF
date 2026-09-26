@@ -43,3 +43,6 @@ data/
 #zip file
 *.zip
 output/
+
+# Machine-specific preprocessing configuration
+pipeline_config.json

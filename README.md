@@ -1,11 +1,11 @@
 # Portable unified breast scRNA-seq preprocessing
 
 This directory contains the versioned CoGAPS-only preprocessing workflow for
-Wu2021, Pal2021, and Bassez2021. Raw input paths are defined directly in the
-tracked, root-level `pipeline_config.json`. Update that visible file if the
-project is moved or raw data are relocated. All generated artifacts are placed
-under this project's relative `output/` directory.
-
+Wu2021, Pal2021, and Bassez2021. Raw input paths are stored in a local
+`pipeline_config.json`, created from the tracked
+`pipeline_config.example.json`. Each user updates only the local configuration
+for their machine. All generated artifacts are placed under this project's
+relative `output/` directory.
 
 ## Frozen analytical contract
 
@@ -25,28 +25,46 @@ metadata-defined cohort scope
 ## Layout
 
 ```text
-pipeline_config.json       direct raw-input paths
-conda-explicit-lock.txt    exact Windows/Conda package lock for this release
-cohort_sources/            locally versioned Wu, Pal, and Bassez adapters
-preprocessing/             shared entry point and shared CoGAPS export
-output/                    generated artifacts only; ignored by Git
+pipeline_config.example.json   tracked configuration template
+pipeline_config.json           local machine-specific configuration; ignored by Git
+conda-explicit-lock.txt        exact Windows/Conda package lock for this release
+cohort_sources/                locally versioned Wu, Pal, and Bassez adapters
+preprocessing/                 shared entry point and shared CoGAPS export
+output/                        generated artifacts only; ignored by Git
 ```
 
 # Run and reproduce
 
 This English runbook reproduces the three-cohort CoGAPS preprocessing release.
 
-## 1. Prepare the project tree
+## 1. Get the project and prepare the project tree
 
-Run commands from the project root. The runner refuses to overwrite an
-existing cohort directory. Before a clean run, `output/Wu2021`,
-`output/Pal2021`, and `output/Bassez2021` must not exist.
+For the first checkout:
+
+```powershell
+git clone https://github.com/AlexanderWilliams1/data_preprocess_for_PSPF.git
+cd .\data_preprocess_for_PSPF
+Copy-Item .\pipeline_config.example.json .\pipeline_config.json
+notepad .\pipeline_config.json
+```
+
+Set the raw-data paths in `pipeline_config.json` for the local machine.
+
+For later synchronization of an existing checkout:
+
+```powershell
+git pull --ff-only origin main
+```
+
+Run all remaining commands from the project root. The runner refuses to
+overwrite an existing cohort directory. Before a clean run,
+`output/Wu2021`, `output/Pal2021`, and `output/Bassez2021` must not exist.
 
 ## 2. Activate the recorded software environment
 
 The final results are produced with the Conda environment named `general`.
 The root-level `conda-explicit-lock.txt` records the exact Windows package
-set. In an Anaconda Prompt, run:
+set and is specific to Windows x86-64 (`win-64`). In an Anaconda Prompt, run:
 
 ```powershell
 conda activate general
@@ -59,10 +77,9 @@ If PowerShell has not been initialised for Conda, invoke Conda through
 
 ## 3. Verify direct input configuration
 
-Open the prominent root-level [`pipeline_config.json`](pipeline_config.json).
-It contains literal absolute paths for each required raw-data directory and
-metadata CSV. Do not set path variables in PowerShell. The runner validates
-each configured directory and file before loading data.
+Confirm that the local `pipeline_config.json` contains the correct absolute
+paths for each required raw-data directory and metadata CSV. The runner
+validates each configured directory and file before loading data.
 
 ## 4. Run all cohorts
 
@@ -97,10 +114,11 @@ excluded-cell table, cell metadata, and QC plots.
 Compare each generated `cogaps_input.h5ad` to the read-only reference
 release using SHA-256 and a byte-wise equality test. A successful comparison
 requires matching byte counts, matching SHA-256 values, and `ByteIdentical :
-True` for all three cohorts.
+True` for all three cohorts. Set `$reference` to the reference output
+directory before running the check.
 
 ```powershell
-$reference = 'F:\GDC乳腺癌\3CA_standard_process\Combined\unified_preprocessing_envconfig_final_2\output'
+$reference = 'PATH_TO_REFERENCE_OUTPUT'
 $current = Join-Path (Get-Location) 'output'
 'Wu2021','Pal2021','Bassez2021' | ForEach-Object {
   $cohort = $_
