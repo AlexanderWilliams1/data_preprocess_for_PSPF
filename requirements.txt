@@ -12,8 +12,6 @@ msgpack==1.2.1
 narwhals==2.24.0
 numpy==2.4.6
 partd==1.4.2
-pip==26.1.1
-pip==26.1.2
 pluggy==1.6.0
 Pygments==2.21.0
 pynndescent==0.6.0
