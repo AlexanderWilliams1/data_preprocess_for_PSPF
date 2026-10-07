@@ -90,20 +90,57 @@ Run all remaining commands from the project root. The runner refuses to
 overwrite an existing cohort directory. Before a clean run,
 `output/Wu2021`, `output/Pal2021`, and `output/Bassez2021` must not exist.
 
-## 2. Activate the recorded software environment
+## 2. Prepare the software environment
 
-The final results are produced with the Conda environment named `general`.
-The root-level `conda-explicit-lock.txt` records the exact Windows package
-set and is specific to Windows x86-64 (`win-64`). In an Anaconda Prompt, run:
+This repository is Python-only. No R installation is required. Keep the Conda
+environment name `general`, matching the main PSPF repository and the tracked
+study runners.
+
+Two setup routes are provided. For the closest reproduction of the study
+software environment, use the archived Conda environment.
+
+### Option 1: Archived Conda environment (preferred)
+
+The PSPF study Conda environment is archived on Zenodo:
+
+[PSPF archived Conda environment](https://doi.org/10.5281/zenodo.23060002)
+
+Use this archived environment in preference to reconstructing the environment
+manually, especially for numerical reproduction or automated/agent-based
+reproduction.
+
+Download the environment archive from the Zenodo record and restore it so that
+Conda exposes the environment as `general`. The exact extraction command
+depends on the archive format distributed in the record; do not substitute a
+newly solved environment for the archived one when exact software reproduction
+is the goal.
+
+After restoring the archived environment, verify it with:
 
 ```powershell
+conda env list
+conda run -n general python --version
+conda run -n general python -c "import anndata, scanpy, h5py, numpy, pandas, scipy; print('preprocessing environment import check: PASS')"
+```
+
+### Option 2: Repository-recorded Conda lock
+
+For a repository-local reconstruction on Windows x86-64 (`win-64`), use the
+tracked `conda-explicit-lock.txt`. It records the exact package set previously
+used for this preprocessing workflow.
+
+From the repository root:
+
+```powershell
+conda create -n general --file .\conda-explicit-lock.txt
 conda activate general
 python --version
-python -c "import anndata, scanpy, h5py, numpy, pandas, scipy; print('dependency import: PASS')"
+python -c "import anndata, scanpy, h5py, numpy, pandas, scipy; print('preprocessing environment import check: PASS')"
 ```
 
 If PowerShell has not been initialised for Conda, invoke Conda through
-`conda.bat` in the same command shell.
+`conda.bat` in the same command shell. This repository does not use the main
+PSPF `requirements.txt` as a substitute for its own explicit Conda lock.
 
 ## 3. Verify direct input configuration
 
