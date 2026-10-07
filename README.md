@@ -38,7 +38,7 @@ data_preprocess_for_PSPF/
 ├── README.md                         # setup, execution, and reproducibility instructions
 ├── pipeline_config.example.json      # tracked template for local raw-data paths
 ├── pipeline_config.json              # created locally by each user; ignored by Git
-├── conda-explicit-lock.txt           # exact Windows x86-64 Conda environment
+├── requirements.txt                  # frozen Python dependencies for manual Conda setup
 │
 ├── cohort_sources/                   # locally versioned cohort-specific adapters
 │   ├── wu2021.py                     # Wu2021 loading, metadata handling, and cohort logic
@@ -123,24 +123,24 @@ conda run -n general python --version
 conda run -n general python -c "import anndata, scanpy, h5py, numpy, pandas, scipy; print('preprocessing environment import check: PASS')"
 ```
 
-### Option 2: Repository-recorded Conda lock
+### Option 2: Manual Conda setup
 
-For a repository-local reconstruction on Windows x86-64 (`win-64`), use the
-tracked `conda-explicit-lock.txt`. It records the exact package set previously
-used for this preprocessing workflow.
+This route creates a fresh Conda environment and installs the same frozen Python
+requirements used by the main PSPF repository.
 
 From the repository root:
 
 ```powershell
-conda create -n general --file .\conda-explicit-lock.txt
+conda create -n general python=3.12 pip -y
 conda activate general
+python -m pip install -r requirements.txt
+python -m pip check
 python --version
 python -c "import anndata, scanpy, h5py, numpy, pandas, scipy; print('preprocessing environment import check: PASS')"
 ```
 
 If PowerShell has not been initialised for Conda, invoke Conda through
-`conda.bat` in the same command shell. This repository does not use the main
-PSPF `requirements.txt` as a substitute for its own explicit Conda lock.
+`conda.bat` in the same command shell.
 
 ## 3. Verify direct input configuration
 
