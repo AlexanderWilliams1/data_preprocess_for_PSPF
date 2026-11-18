@@ -858,12 +858,8 @@ def normalize(adata: anndata.AnnData) -> anndata.AnnData:
     Raw integer counts are preserved in adata.layers['counts'] for CoGAPS
     multinomial-deviance feature selection.
 
-    adata.X after this step: log1p(CPT10k)
-    This satisfies:
-      - Non-negativity constraint of NMF (all values >= 0)
-      - CellTypist input requirement (log-normalised)
-      - infercnvpy input requirement (log-normalised)
-      - CoGAPS input requirement (Johnson et al. Nat Protoc 2023)
+    adata.X after this step contains non-negative log1p(CPT10k)
+    expression for CoGAPS.
     """
     _banner("MODULE 3 — NORMALISATION")
 
