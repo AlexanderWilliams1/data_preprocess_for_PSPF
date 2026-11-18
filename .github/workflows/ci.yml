@@ -1,0 +1,19 @@
+name: preprocessing source checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check Python sources and example configuration
+        run: |
+          python -m compileall -q cohort_sources preprocessing
+          python -m json.tool pipeline_config.example.json > /dev/null
