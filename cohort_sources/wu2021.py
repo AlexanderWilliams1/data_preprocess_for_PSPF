@@ -17,9 +17,7 @@ selected from malignant-cell raw counts.
 """
 
 # ════════════════════════════════════════════════════════════════════════════
-#  SECTION 0 — CONFIGURATION
-#  All analytical parameters are declared here.
-#  No hard-coded values appear anywhere else in this script.
+#  SECTION 0 — COHORT CONFIGURATION DEFAULTS
 # ════════════════════════════════════════════════════════════════════════════
 
 # ── Paths ─────────────────────────────────────────────────────────────────
@@ -34,7 +32,7 @@ MALIGNANT_MODE  = "annotation"     # 3CA-only
 
 # Track A — 3CA curated annotation already stored in obs.
 ANNOT_CSV_PATH  = ""               # Not used; annotation arrives with the matrix.
-BARCODE_COL     = "cell_name"      # Used only to identify the barcode column in _read_3ca.
+BARCODE_COL     = "cell_name"      # Unused by _read_3ca, which selects the barcode column independently.
 CELLTYPE_COL    = "cell_type"      # Must match the exact Cells.csv column name.
 MALIGNANT_LABEL = "Malignant"      # Must match the exact Cells.csv value.
 PATIENT_ID_COL  = "sample"         # 3CA patient/sample column.
@@ -554,6 +552,7 @@ def normalize(adata: anndata.AnnData) -> anndata.AnnData:
             else float(adata.X.min()))
     assert xmin >= 0.0, "FATAL: negative values in adata.X after log1p."
 
+    # X stores normalized expression. CoGAPS gene selection uses the raw UMI counts.
     _info("adata.X               : log1p(CPT10k)  -- used for all analysis")
     _info("adata.layers['counts']: raw int32      -- used for CoGAPS selection")
     _info(f"adata.X min value     : {xmin:.4f}  (must be >= 0)  OK")

@@ -7,9 +7,7 @@ and no identity is inferred from expression, cell labels, or file names.
 """
 
 # ════════════════════════════════════════════════════════════════════════════
-#  SECTION 0 — CONFIGURATION
-#  All analytical parameters are declared here.
-#  No hard-coded values appear anywhere else in this script.
+#  SECTION 0 — COHORT CONFIGURATION DEFAULTS
 # ════════════════════════════════════════════════════════════════════════════
 
 # ── Paths ─────────────────────────────────────────────────────────────────
@@ -63,7 +61,7 @@ MALIGNANT_MODE  = "annotation"     # 3CA-only
 
 # Track A — 3CA curated annotation already stored in obs.
 ANNOT_CSV_PATH  = ""               # Not used; annotation arrives with the matrix.
-BARCODE_COL     = "cell_name"      # Used only to identify the barcode column in _read_3ca.
+BARCODE_COL     = "cell_name"      # Unused by _read_3ca, which selects the barcode column independently.
 CELLTYPE_COL    = "cell_type"      # Must match the exact Cells.csv column name.
 # Preserve the v15/3CA controlled annotation exactly. Do not broaden this
 # label using sample origin, epithelial identity, expression, clustering, or CNV.
@@ -87,9 +85,9 @@ HARMONY_BATCH_KEY = "sample_id"
 N_PCS             = 50
 
 # ── Feature selection ──────────────────────────────────────────────────────
-# CoGAPS (main): rank a larger pre-filter pool, remove technical genes, then
-# retain exactly 3,000 genes for the final input. 0.05% and 0.5% are audit-only
-# detection thresholds.
+# CoGAPS (main): apply the detection threshold and exclude technical genes
+# before computing multinomial deviance. Rank the eligible genes and take the
+# top 3,000. The 0.05% and 0.5% detection thresholds are for auditing only.
 N_COGAPS_GENES             = 3000
 MAIN_DETECTION_FRACTION    = 0.001
 AUDIT_DETECTION_FRACTIONS  = (0.0005, 0.001, 0.005)
@@ -1078,6 +1076,7 @@ def normalize(adata: anndata.AnnData) -> anndata.AnnData:
             else float(adata.X.min()))
     assert xmin >= 0.0, "FATAL: negative values in adata.X after log1p."
 
+    # X stores normalized expression. CoGAPS gene selection uses the raw UMI counts.
     _info("adata.X               : log1p(CPT10k)  -- used for all analysis")
     _info("adata.layers['counts']: raw int32      -- used for CoGAPS selection")
     _info(f"adata.X min value     : {xmin:.4f}  (must be >= 0)  OK")
