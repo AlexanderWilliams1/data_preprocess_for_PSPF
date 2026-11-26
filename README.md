@@ -7,13 +7,7 @@ Wu2021, Pal2021, and Bassez2021. Raw input paths are stored in a local
 for their machine. All generated artifacts are placed under this project's
 relative `output/` directory.
 
-For reproducing the study, use the frozen input data archived at
-[Zenodo (10.5281/zenodo.22979436)](https://doi.org/10.5281/zenodo.22979436)
-in preference to re-downloading mutable copies from live source sites. These are
-inputs to this preprocessing workflow, not precomputed CoGAPS outputs. Configure
-`pipeline_config.json` to the extracted local paths; the resulting
-`output/<cohort>/cogaps_input.h5ad` files are the inputs consumed by
-PSPF-CoGAPS.
+To reproduce the study, obtain the Wu2021, Pal2021, and Bassez2021 breast cancer datasets from the Curated Cancer Cell Atlas (3CA), as referenced in the accompanying manuscript. Extract the downloaded archives into their respective local cohort directories, retaining the original expression matrices, gene and cell annotation files, and required sample metadata. Create `pipeline_config.json` from `pipeline_config.example.json` and configure the corresponding local data paths according to Section 3 below. The resulting `output/<cohort>/cogaps_input.h5ad` files serve as inputs to PSPF-CoGAPS.
 
 ## Frozen analytical contract
 
