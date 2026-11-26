@@ -7,7 +7,7 @@ Wu2021, Pal2021, and Bassez2021. Raw input paths are stored in a local
 for their machine. All generated artifacts are placed under this project's
 relative `output/` directory.
 
-To reproduce the study, obtain the Wu2021, Pal2021, and Bassez2021 breast cancer datasets from the Curated Cancer Cell Atlas (3CA), as referenced in the accompanying manuscript. Extract the downloaded archives into their respective local cohort directories, retaining the original expression matrices, gene and cell annotation files, and required sample metadata. Create `pipeline_config.json` from `pipeline_config.example.json` and configure the corresponding local data paths according to Section 3 below. The resulting `output/<cohort>/cogaps_input.h5ad` files serve as inputs to PSPF-CoGAPS.
+To reproduce the study, obtain the Wu2021, Pal2021, and Bassez2021 breast cancer datasets from the Curated Cancer Cell Atlas (3CA), as referenced in the accompanying manuscript. Extract the downloaded archives into their respective local cohort directories, retaining the raw UMI count matrices (not TPM matrices), gene and cell annotation files, and the sample metadata required for Pal2021 and Bassez2021. Create `pipeline_config.json` from `pipeline_config.example.json` and configure the corresponding local data paths according to Section 3 below. The resulting `output/<cohort>/cogaps_input.h5ad` files serve as inputs to PSPF-CoGAPS.
 
 ## Frozen analytical contract
 
@@ -169,32 +169,3 @@ output/Bassez2021/cogaps_input.h5ad
 Each cohort directory also contains the selected gene list, a CoGAPS-only
 feature manifest, a detection-threshold audit, category-composition audit,
 excluded-cell table, cell metadata, and QC plots.
-
-## 6. Required byte-level check
-
-Compare each generated `cogaps_input.h5ad` to the read-only reference
-release using SHA-256 and a byte-wise equality test. A successful comparison
-requires matching byte counts, matching SHA-256 values, and `ByteIdentical :
-True` for all three cohorts. Set `$reference` to the reference output
-directory before running the check.
-
-```powershell
-$reference = 'PATH_TO_REFERENCE_OUTPUT'
-$current = Join-Path (Get-Location) 'output'
-'Wu2021','Pal2021','Bassez2021' | ForEach-Object {
-  $cohort = $_
-  $left = Join-Path $reference "$cohort\cogaps_input.h5ad"
-  $right = Join-Path $current "$cohort\cogaps_input.h5ad"
-  [PSCustomObject]@{
-    Cohort = $cohort
-    ReferenceBytes = (Get-Item -LiteralPath $left).Length
-    CurrentBytes = (Get-Item -LiteralPath $right).Length
-    ReferenceSHA256 = (Get-FileHash -LiteralPath $left -Algorithm SHA256).Hash
-    CurrentSHA256 = (Get-FileHash -LiteralPath $right -Algorithm SHA256).Hash
-    ByteIdentical = [System.Linq.Enumerable]::SequenceEqual(
-      [System.IO.File]::ReadAllBytes($left),
-      [System.IO.File]::ReadAllBytes($right)
-    )
-  }
-} | Format-List
-```
